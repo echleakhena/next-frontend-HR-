@@ -2,7 +2,14 @@ import Link from "next/link";
 import AdminLayout from "@/components/AdminLayout";
 import DashboardCharts from "@/components/DashboardCharts";
 import { getEmployees, getTotalPayrollBudget } from "@/lib/api";
-import { Plus, UserCheck, UserX, Users, Wallet } from "lucide-react";
+import {
+  Pencil,
+  Plus,
+  UserCheck,
+  UserX,
+  Users,
+  Wallet,
+} from "lucide-react";
 
 export default async function HomePage() {
   const employees = await getEmployees();
@@ -133,6 +140,7 @@ export default async function HomePage() {
                 <th className="px-4 py-3 font-semibold">Position</th>
                 <th className="px-4 py-3 text-right font-semibold">Salary</th>
                 <th className="px-4 py-3 text-center font-semibold">Status</th>
+                <th className="px-4 py-3 text-right font-semibold">Action</th>
               </tr>
             </thead>
 
@@ -173,12 +181,22 @@ export default async function HomePage() {
                       {employee.status}
                     </span>
                   </td>
+
+                  <td className="px-4 py-4 text-right">
+                    <Link
+                      href={`/employees/${employee.id}/edit`}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-100"
+                    >
+                      <Pencil size={16} />
+                      Edit
+                    </Link>
+                  </td>
                 </tr>
               ))}
 
               {latestEmployees.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center">
+                  <td colSpan={7} className="px-4 py-10 text-center">
                     <p className="font-medium text-slate-700">
                       No employees found
                     </p>

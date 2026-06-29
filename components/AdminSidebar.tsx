@@ -10,6 +10,7 @@ import {
   LogOut,
   Building2,
   ChevronRight,
+  Terminal,
 } from "lucide-react";
 
 const menuItems = [
@@ -27,6 +28,11 @@ const menuItems = [
     name: "Payroll",
     href: "/payroll",
     icon: WalletCards,
+  },
+  {
+    name: "Terminal",
+    href: "/terminal",
+    icon: Terminal,
   },
 ];
 
@@ -48,9 +54,9 @@ export default function AdminSidebar() {
 
     if (savedUser) {
       try {
-        setUser(JSON.parse(savedUser));
+        Promise.resolve().then(() => setUser(JSON.parse(savedUser)));
       } catch {
-        setUser(null);
+        Promise.resolve().then(() => setUser(null));
       }
     }
   }, []);

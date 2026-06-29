@@ -12,6 +12,17 @@ export type Employee = {
   created_at: string;
 };
 
+export type EmployeeFormData = {
+  employee_code: string;
+  name: string;
+  gender?: string;
+  phone?: string;
+  email?: string;
+  department?: string;
+  position?: string;
+  salary: number;
+};
+
 export type LoginResponse = {
   message: string;
   token: string;
@@ -26,6 +37,16 @@ export type LoginResponse = {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+async function getJsonResponse(response: Response) {
+  const result = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(result?.detail || result?.message || "Something went wrong");
+  }
+
+  return result;
+}
+
 export async function loginUser(data: {
   username: string;
   password: string;
@@ -38,13 +59,7 @@ export async function loginUser(data: {
     body: JSON.stringify(data),
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.detail || "Login failed");
-  }
-
-  return result;
+  return getJsonResponse(response);
 }
 
 export async function getEmployees(search?: string): Promise<Employee[]> {
@@ -56,23 +71,18 @@ export async function getEmployees(search?: string): Promise<Employee[]> {
     cache: "no-store",
   });
 
-  if (!response.ok) {
-    throw new Error("Failed to load employees");
-  }
-
-  return response.json();
+  return getJsonResponse(response);
 }
 
-export async function createEmployee(data: {
-  employee_code: string;
-  name: string;
-  gender?: string;
-  phone?: string;
-  email?: string;
-  department?: string;
-  position?: string;
-  salary: number;
-}) {
+export async function getEmployeeById(id: number): Promise<Employee> {
+  const response = await fetch(`${API_URL}/api/employees/${id}`, {
+    cache: "no-store",
+  });
+
+  return getJsonResponse(response);
+}
+
+export async function createEmployee(data: EmployeeFormData) {
   const response = await fetch(`${API_URL}/api/employees`, {
     method: "POST",
     headers: {
@@ -81,13 +91,19 @@ export async function createEmployee(data: {
     body: JSON.stringify(data),
   });
 
-  const result = await response.json();
+  return getJsonResponse(response);
+}
 
-  if (!response.ok) {
-    throw new Error(result.detail || "Failed to create employee");
-  }
+export async function updateEmployee(id: number, data: EmployeeFormData) {
+  const response = await fetch(`${API_URL}/api/employees/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
 
-  return result;
+  return getJsonResponse(response);
 }
 
 export async function removeEmployee(id: number) {
@@ -95,13 +111,7 @@ export async function removeEmployee(id: number) {
     method: "DELETE",
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.detail || "Failed to remove employee");
-  }
-
-  return result;
+  return getJsonResponse(response);
 }
 
 export async function getTotalPayrollBudget(): Promise<{
@@ -111,9 +121,5 @@ export async function getTotalPayrollBudget(): Promise<{
     cache: "no-store",
   });
 
-  if (!response.ok) {
-    throw new Error("Failed to load payroll budget");
-  }
-
-  return response.json();
+  return getJsonResponse(response);
 }

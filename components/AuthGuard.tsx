@@ -19,7 +19,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
       return;
     }
 
-    setChecking(false);
+    Promise.resolve().then(() => setChecking(false));
   }, [router]);
 
   if (checking) {

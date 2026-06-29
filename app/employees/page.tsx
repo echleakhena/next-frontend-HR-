@@ -11,6 +11,7 @@ import {
 } from "@/lib/api";
 import {
   Loader2,
+  Pencil,
   Plus,
   RotateCcw,
   Search,
@@ -44,7 +45,7 @@ export default function EmployeesPage() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
@@ -285,13 +286,23 @@ export default function EmployeesPage() {
                     </td>
 
                     <td className="px-4 py-4 text-center">
-                      <button
-                        onClick={() => handleRemove(employee.id)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-                      >
-                        <Trash2 size={15} />
-                        Remove
-                      </button>
+                      <div className="flex justify-center gap-2">
+                        <Link
+                          href={`/employees/${employee.id}/edit`}
+                          className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                        >
+                          <Pencil size={15} />
+                          Edit
+                        </Link>
+
+                        <button
+                          onClick={() => handleRemove(employee.id)}
+                          className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                        >
+                          <Trash2 size={15} />
+                          Remove
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
